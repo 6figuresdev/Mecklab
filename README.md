@@ -101,6 +101,7 @@ SRC_TOKEN=<base baseline> DST_TOKEN=<unichain baseline> KEEPER_POLL_MS=1000 npm 
 SRC_TOKEN=<base baseline> DST_TOKEN=<unichain baseline> KEEPER_POLL_MS=100 KEEPER_TUNED=1 npm run bench:keeper
 npm run bench:stats -- bench/out/reactive.csv bench/out/keeper-1000.csv bench/out/keeper-100-tuned.csv
 npx tsx bench/inflight-demo.ts
+bash demo/live-freeze.sh        # one live freeze on Base, timed until Unichain enforces it
 ```
 Deploy: `script/DeployRC.s.sol` on Lasna, `script/DeployChain.s.sol` per chain, then call `register(chainId, token, bridge)` on the
 reactive contract for each chain (`cast send`, because Foundry cannot simulate Lasna's system contract). Callback proxies used: Base Sepolia

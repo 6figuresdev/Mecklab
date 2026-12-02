@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeckLab: freeze once, frozen everywhere</title>
+<meta name="description" content="A stablecoin freeze on Base is enforced on Unichain in under five seconds (50 of 50 test runs) by one Reactive contract, including money already in flight.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf0f3;--ink:#10222d;--mute:#4b6270;--rule:#c5d3db;--panel:#f6f9fa;--rx:#1f5fbf;--tuned:#64798a;--plain:#b87800;--ok:#17744a;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a22;--ink:#e6eef2;--mute:#9db1bd;--rule:#27404f;--panel:#13242e;--rx:#6ea2ff;--tuned:#8fa3b2;--plain:#e2a93a;--ok:#5fd29b;--bad:#ff8a80}}
+*{box-sizing:border-box}
+html{scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 "Hanken Grotesk",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:clamp(1.25rem,4vw,3rem) clamp(1rem,4vw,2rem) 4rem}
+h1,h2{font-family:"Newsreader",Georgia,serif;line-height:1.12;margin:0}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);font-weight:700;letter-spacing:-.015em;max-width:15em}
+h2{font-size:1.65rem;font-weight:700;margin-bottom:.5rem}
+p{margin:.6rem 0;max-width:62ch}
+.lede{color:var(--mute);font-size:1.15rem;margin-top:1rem}
+section{margin-top:3.25rem}
+a{color:var(--rx)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--rx);outline-offset:2px}
+.toggle{display:inline-flex;border:1px solid var(--rule);border-radius:.5rem;overflow:hidden;margin:.5rem 0 1rem}
+.toggle button{font:inherit;font-size:.95rem;padding:.4rem .9rem;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+figure{margin:0;overflow-x:auto}
+svg{width:100%;min-width:640px;height:auto;display:block}
+.dot{fill-opacity:.55}
+.axis,.rowlab{fill:var(--mute);font:500 12px "Hanken Grotesk",sans-serif}
+.rowlab{font-size:14px;fill:var(--ink);font-weight:700}
+.grid{stroke:var(--rule);stroke-width:1}
+.med{stroke-width:3}
+figcaption{color:var(--mute);font-size:.95rem;margin-top:.4rem}
+.tablewrap{overflow-x:auto;margin-top:1rem}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.98rem}
+th,td{text-align:right;padding:.5rem .6rem;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500}
+.checker{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+input{flex:1 1 20rem;min-width:0;font:inherit;padding:.6rem .8rem;border:1px solid var(--rule);border-radius:.5rem;background:var(--panel);color:var(--ink)}
+button.go{font:inherit;font-weight:700;padding:.6rem 1.1rem;border:0;border-radius:.5rem;background:var(--rx);color:var(--bg);cursor:pointer}
+.result{margin-top:1rem;display:grid;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.chain{border-left:4px solid var(--rule);padding:.3rem .8rem}
+.chain b{display:block}
+.blocked{border-color:var(--bad)}.blocked b{color:var(--bad)}
+.clear{border-color:var(--ok)}.clear b{color:var(--ok)}
+dl{margin:.5rem 0 0}
+dt{font-weight:700;margin-top:1rem}
+dd{margin:.15rem 0 0;color:var(--mute);max-width:64ch}
+code,.hash{font:500 .88rem ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+ul.tx{list-style:none;padding:0;margin:.4rem 0 0}
+ul.tx li{padding:.25rem 0}
+footer{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--rule);color:var(--mute);font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Freeze once on Base. Frozen on Unichain in under five seconds, every time.</h1>
+<p class="lede">MeckLab keeps a regulated stablecoin's blocklist identical across chains using one Reactive contract, and stops money that is already moving between chains when the freeze lands. No keeper bot to run.</p>
+</header>
+
+<section aria-labelledby="h-latency">
+<h2 id="h-latency">How long does a freeze take to reach the other chain?</h2>
+<p>Each dot is one freeze of a fresh address on Base Sepolia, timed until Unichain Sepolia refused it. 50 runs per method, real testnets, public RPCs.</p>
+<div class="toggle" role="group" aria-label="Choose the measurement">
+<button type="button" id="b-wall" aria-pressed="true">Wall clock</button>
+<button type="button" id="b-chain" aria-pressed="false">Block timestamps</button>
+</div>
+<figure>
+<svg id="strip" viewBox="0 0 860 280" role="img" aria-label="Strip chart of freeze-to-enforcement time for three methods"></svg>
+<figcaption id="cap"></figcaption>
+</figure>
+<div class="tablewrap">
+<table>
+<thead><tr><th scope="col">Method</th><th scope="col">Runs ok</th><th scope="col">Failed</th><th scope="col">Wall median</th><th scope="col">Wall p95</th><th scope="col">Slowest</th><th scope="col">Block-time median</th></tr></thead>
+<tbody>
+<tr><th scope="row">Reactive (MeckLab)</th><td>50</td><td>0</td><td>3.7 s</td><td>4.8 s</td><td>4.9 s</td><td>2 s</td></tr>
+<tr><th scope="row">Keeper bot, tuned</th><td>49</td><td>1</td><td>3.2 s</td><td>4.7 s</td><td>8.5 s</td><td>3 s</td></tr>
+<tr><th scope="row">Keeper bot, basic</th><td>50</td><td>0</td><td>3.6 s</td><td>13.1 s</td><td>16.7 s</td><td>4 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>A well-built keeper bot is about as fast at the median. Reactive is steadier than a basic one, needs no server, and is the only one here that also handles money in flight.</p>
+</section>
+
+<section aria-labelledby="h-flight">
+<h2 id="h-flight">When the money is already moving</h2>
+<dl>
+<dt>Caught in flight: held, not minted</dt>
+<dd>An attacker bridged 500,000 mUSD out of Base. The issuer froze them before delivery. Reactive told the Unichain bridge to hold the transfer, and the recipient received nothing.</dd>
+<dd><ul class="tx">
+<li>Bridge out (Base): <a class="hash" href="https://sepolia.basescan.org/tx/0x4295fabe51f22d3f29769dc49a76cfa93c4fbf712ebc6e28ba8c9e418a915b07">0x4295fabe…915b07</a></li>
+<li>Freeze (Base): <a class="hash" href="https://sepolia.basescan.org/tx/0xfaa5bb24c60aa5c417642159b56aa99c1da6c06c1d5d425210dc64f91316da67">0xfaa5bb24…316da67</a></li>
+<li>Delivery attempt, held (Unichain): <a class="hash" href="https://sepolia.uniscan.xyz/tx/0x0b7f924e967eab1ea5b792ce5ec4f99b81ebf7ce62f58de97ac81fe1b9809369">0x0b7f924e…809369</a></li>
+</ul></dd>
+<dt>Already landed: the recipient is blocked automatically</dt>
+<dd>The money reached Unichain first. When the freeze arrived on Base, Reactive blocked the recipient on Unichain 4.0 seconds after the freeze confirmed, and now watches it for onward bridging.</dd>
+<dd><ul class="tx">
+<li>Bridge out (Base): <a class="hash" href="https://sepolia.basescan.org/tx/0x07a6161494abd4e1e0abbac5a52f84425501f70efc0ce2d87ca4b06ce31378c1">0x07a61614…1378c1</a></li>
+<li>Delivered (Unichain): <a class="hash" href="https://sepolia.uniscan.xyz/tx/0x4bbdc06ed0a26de5e4daa948d40fc894b50019de829f600e4704f7c5fa9d2abb">0x4bbdc06e…9d2abb</a></li>
+<li>Freeze (Base): <a class="hash" href="https://sepolia.basescan.org/tx/0xd7d14ec197fff5fd967f5a4a71fb01baf29174c57867fe969bed11c060326b93">0xd7d14ec1…326b93</a></li>
+</ul></dd>
+</dl>
+</section>
+
+<section aria-labelledby="h-check">
+<h2 id="h-check">Check any address on both chains</h2>
+<p>Reads the live blocklist of the deployed contracts straight from each chain.</p>
+<form class="checker" id="form">
+<input id="addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x… address" aria-label="Address to check">
+<button class="go" type="submit">Check address</button>
+</form>
+<div class="result" id="result" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="h-deploy">
+<h2 id="h-deploy">Deployed contracts</h2>
+<dl>
+<dt>Reactive contract (Lasna)</dt>
+<dd><a class="hash" id="l-rc"></a></dd>
+<dt>Base Sepolia: token and bridge</dt>
+<dd><a class="hash" id="l-bt"></a><br><a class="hash" id="l-bb"></a></dd>
+<dt>Unichain Sepolia: token and bridge</dt>
+<dd><a class="hash" id="l-ut"></a><br><a class="hash" id="l-ub"></a></dd>
+</dl>
+</section>
+
+<footer>
+<p>Limits: testnet only, issuer contracts are our own, in-flight handling covers a sender's last four transfers within five minutes, and each freeze costs the reactive contract about 0.02 lREACT. Method, raw CSVs and code: <a id="repo">the repository</a>.</p>
+</footer>
+</main>
+
+<script>
+const REPO="https://github.com/6figuresdev/mecklab"; // change if your repository lives elsewhere
+const A={rc:"0x8CC72D0d04EB94a8EB3662f0f90973414257B97D",tok:"0x8CC72D0d04EB94a8EB3662f0f90973414257B97D",br:"0xAf87eb367aC92a38eBE12162Df330A56C25928e8"};
+const D={
+ rx:{name:"Reactive",color:"var(--rx)",wall:[2972,3155,3672,2933,3613,3777,3941,3785,4821,2812,3258,3621,4475,2983,3480,3994,3006,3540,3845,3811,4724,4272,4906,3651,3924,3209,3402,4189,3914,4653,3889,2861,3700,3710,3433,3695,3104,4279,3177,3345,3453,3905,3750,3169,4262,4828,3270,3175,3788,4187],chain:[2,2,3,2,3,3,2,3,3,2,2,2,3,2,2,2,2,3,2,2,3,3,3,2,2,2,2,2,2,3,3,2,3,2,2,3,2,3,2,2,2,3,3,2,3,3,2,2,2,3]},
+ tuned:{name:"Keeper, tuned",color:"var(--tuned)",wall:[3316,2775,2672,3226,3392,3105,3494,3688,3065,3678,2647,2817,3275,4832,2863,3175,2635,3210,3890,2807,2573,3062,3108,2931,3483,2578,2707,3226,2516,3194,4727,3691,2528,3133,2632,3315,3100,2837,3277,2906,3070,3067,3242,4019,3900,3953,3593,8464,3337],chain:[4,3,3,3,3,3,3,3,3,3,3,3,3,4,3,4,2,3,3,3,3,3,3,3,3,2,3,3,3,4,4,3,3,3,3,4,3,3,3,3,3,3,3,3,4,3,3,8,3]},
+ plain:{name:"Keeper, basic",color:"var(--plain)",wall:[13061,3545,16716,3477,3756,3583,4812,9618,4474,3741,8988,3169,9624,4397,4466,3890,4512,15929,3911,3797,4623,9265,4418,3095,3075,3166,3074,2733,2674,3309,8446,3449,3106,2886,3153,3569,2870,3376,3022,2884,3145,4243,3168,3084,3161,3981,3407,3272,2803,3892],chain:[14,5,18,4,4,5,7,11,5,5,9,4,10,5,5,10,4,17,4,5,6,10,5,4,4,4,3,4,3,4,9,4,4,3,4,4,4,5,3,4,4,5,4,4,4,5,4,4,3,4]}
+};
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const NS="http://www.w3.org/2000/svg";
+let mode="wall";
+function draw(){
+ const svg=document.getElementById("strip");svg.innerHTML="";
+ const keys=["rx","tuned","plain"],W=860,left=130,right=20,top=14,rowH=70;
+ const val=k=>mode==="wall"?D[k].wall.map(v=>v/1000):D[k].chain;
+ const max=mode==="wall"?17:19, x=v=>left+(v/max)*(W-left-right);
+ const mk=(t,at,txt)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);if(txt!==undefined)e.textContent=txt;svg.appendChild(e);return e};
+ for(let t=0;t<=max;t+=mode==="wall"?2:2){mk("line",{x1:x(t),x2:x(t),y1:top,y2:top+rowH*3,class:"grid"});const g=mk("text",{x:x(t),y:top+rowH*3+18,"text-anchor":"middle"},t+" s");g.parentNode&&g.setAttribute("class","axis")}
+ keys.forEach((k,r)=>{
+  const cy=top+rowH*r+rowH/2,vs=val(k);
+  mk("text",{x:0,y:cy+5,class:"rowlab"},D[k].name);
+  vs.forEach((v,i)=>{const j=((i*37)%11)/11*22-11;mk("circle",{cx:x(v)+(mode==="chain"?((i*53)%7-3)*1.6:0),cy:cy+j,r:4.2,class:"dot",style:"fill:"+D[k].color})});
+  const m=med(vs);mk("line",{x1:x(m),x2:x(m),y1:cy-24,y2:cy+24,class:"med",style:"stroke:"+D[k].color});
+ });
+ document.getElementById("cap").textContent=mode==="wall"
+  ?"Wall clock, in seconds: from the freeze being confirmed on Base to enforcement confirmed on Unichain. The bar marks each median. One tuned-keeper run failed and is not drawn."
+  :"Destination block time minus source block time, in seconds (1 s resolution, so dots stack). This ignores client polling delays. The bar marks each median.";
+}
+for(const [id,m] of [["b-wall","wall"],["b-chain","chain"]])document.getElementById(id).onclick=()=>{mode=m;document.getElementById("b-wall").setAttribute("aria-pressed",m==="wall");document.getElementById("b-chain").setAttribute("aria-pressed",m==="chain");draw()};
+draw();
+
+const CH=[
+ {name:"Base Sepolia",rpc:["https://sepolia.base.org","https://base-sepolia-rpc.publicnode.com"],tok:A.tok,exp:"https://sepolia.basescan.org/address/"},
+ {name:"Unichain Sepolia",rpc:["https://sepolia.unichain.org"],tok:A.tok,exp:"https://sepolia.uniscan.xyz/address/"}
+];
+async function call(urls,to,data){
+ let err;
+ for(const u of urls){
+  try{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[{to,data},"latest"]})});
+   const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result}catch(e){err=e}
+ }
+ throw err;
+}
+document.getElementById("form").onsubmit=async e=>{
+ e.preventDefault();
+ const a=document.getElementById("addr").value.trim(),out=document.getElementById("result");
+ if(!/^0x[0-9a-fA-F]{40}$/.test(a)){out.innerHTML='<div class="chain"><b>Not an address</b>Enter 0x followed by 40 hex characters.</div>';return}
+ out.innerHTML='<div class="chain">Reading both chains…</div>';
+ const data="0xfbac3951"+a.slice(2).toLowerCase().padStart(64,"0");
+ const rows=await Promise.all(CH.map(async c=>{
+  try{const r=await call(c.rpc,c.tok,data);const b=BigInt(r)===1n;return `<div class="chain ${b?"blocked":"clear"}"><b>${c.name}: ${b?"blocked":"not blocked"}</b>MeckToken at ${c.tok.slice(0,8)}…</div>`}
+  catch(err){return `<div class="chain"><b>${c.name}: could not read</b>The public RPC did not answer. Try again.</div>`}
+ }));
+ out.innerHTML=rows.join("");
+};
+
+function link(id,addr,base,label){const el=document.getElementById(id);el.href=base+addr;el.textContent=label+" "+addr}
+link("l-rc",A.rc,"https://lasna.reactscan.net/address/","MeckReactive");
+link("l-bt",A.tok,CH[0].exp,"MeckToken");link("l-bb",A.br,CH[0].exp,"MeckBridge");
+link("l-ut",A.tok,CH[1].exp,"MeckToken");link("l-ub",A.br,CH[1].exp,"MeckBridge");
+document.getElementById("repo").href=REPO;
+</script>
+</body>
+</html>

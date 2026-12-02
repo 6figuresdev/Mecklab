@@ -1,0 +1,22 @@
+{
+  "quarantine": {
+    "attacker": "0xECd6d4f8d2d66b89586798120404F83cFE0CfE56",
+    "recipient": "0xDEb7d1B265d3B9c6Bf682381B6AF32cd5474a3f5",
+    "bridgeOutTx": "0x4295fabe51f22d3f29769dc49a76cfa93c4fbf712ebc6e28ba8c9e418a915b07",
+    "freezeTx": "0xfaa5bb24c60aa5c417642159b56aa99c1da6c06c1d5d425210dc64f91316da67",
+    "deliverTx": "0x0b7f924e967eab1ea5b792ce5ec4f99b81ebf7ce62f58de97ac81fe1b9809369",
+    "held": true,
+    "recipientBalance": "0",
+    "quarantineWatchMs": 5711
+  },
+  "taint": {
+    "attacker": "0x7e1CD878790906635A97dfCC4284BC72e6f368A9",
+    "recipient": "0xCe4267f79dFcBF4E6b59cC9c10c5962608F655C3",
+    "bridgeOutTx": "0x07a6161494abd4e1e0abbac5a52f84425501f70efc0ce2d87ca4b06ce31378c1",
+    "deliverTx": "0x4bbdc06ed0a26de5e4daa948d40fc894b50019de829f600e4704f7c5fa9d2abb",
+    "bridgeInEmitted": true,
+    "freezeTx": "0xd7d14ec197fff5fd967f5a4a71fb01baf29174c57867fe969bed11c060326b93",
+    "recipientBlocked": true,
+    "taintMs": 4031
+  }
+}

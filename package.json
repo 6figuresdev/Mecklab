@@ -1,0 +1,18 @@
+{
+  "name": "mecklab-bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench:reactive": "tsx bench/escape-window.ts",
+    "bench:keeper": "tsx bench/keeper-baseline.ts",
+    "bench:stats": "tsx bench/stats.ts"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
+}

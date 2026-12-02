@@ -121,7 +121,8 @@ footer{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--rule);col
 <h2 id="h-deploy">Deployed contracts</h2>
 <dl>
 <dt>Reactive contract (Lasna)</dt>
-<dd><a class="hash" id="l-rc"></a></dd>
+<dd><a class="hash" id="l-rc"></a><br>
+Reactscan: <a id="l-ex">reactive executions</a>, <a id="l-cb">callbacks</a>, <a id="l-sub">subscriptions</a></dd>
 <dt>Base Sepolia: token and bridge</dt>
 <dd><a class="hash" id="l-bt"></a><br><a class="hash" id="l-bb"></a></dd>
 <dt>Unichain Sepolia: token and bridge</dt>
@@ -135,7 +136,7 @@ footer{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--rule);col
 </main>
 
 <script>
-const REPO="https://github.com/6figuresdev/mecklab"; // change if your repository lives elsewhere
+const REPO="https://github.com/6figuresdev/Mecklab";
 const A={rc:"0x8CC72D0d04EB94a8EB3662f0f90973414257B97D",tok:"0x8CC72D0d04EB94a8EB3662f0f90973414257B97D",br:"0xAf87eb367aC92a38eBE12162Df330A56C25928e8"};
 const D={
  rx:{name:"Reactive",color:"var(--rx)",wall:[2972,3155,3672,2933,3613,3777,3941,3785,4821,2812,3258,3621,4475,2983,3480,3994,3006,3540,3845,3811,4724,4272,4906,3651,3924,3209,3402,4189,3914,4653,3889,2861,3700,3710,3433,3695,3104,4279,3177,3345,3453,3905,3750,3169,4262,4828,3270,3175,3788,4187],chain:[2,2,3,2,3,3,2,3,3,2,2,2,3,2,2,2,2,3,2,2,3,3,3,2,2,2,2,2,2,3,3,2,3,2,2,3,2,3,2,2,2,3,3,2,3,3,2,2,2,3]},
@@ -192,6 +193,10 @@ document.getElementById("form").onsubmit=async e=>{
 
 function link(id,addr,base,label){const el=document.getElementById(id);el.href=base+addr;el.textContent=label+" "+addr}
 link("l-rc",A.rc,"https://lasna.reactscan.net/address/","MeckReactive");
+{const RS="https://lasna.reactscan.net/address/"+A.rc+"?screen=";
+document.getElementById("l-ex").href=RS+"reactive_executions";
+document.getElementById("l-cb").href=RS+"callbacks";
+document.getElementById("l-sub").href=RS+"subscriptions";}
 link("l-bt",A.tok,CH[0].exp,"MeckToken");link("l-bb",A.br,CH[0].exp,"MeckBridge");
 link("l-ut",A.tok,CH[1].exp,"MeckToken");link("l-ub",A.br,CH[1].exp,"MeckBridge");
 document.getElementById("repo").href=REPO;

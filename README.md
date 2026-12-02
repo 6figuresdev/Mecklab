@@ -4,7 +4,7 @@
 Cross-chain compliance for a regulated stablecoin, enforced by one reactive contract on Reactive Omni.
 Reactive Omni Buildathon, *Every Second Counts* track. Chains: Base Sepolia + Unichain Sepolia, with the reactive contract on Lasna.
 
-Live evidence page: `dashboard/index.html` (deploy it as a static site) | Contracts and transactions: see below.
+Repository: https://github.com/6figuresdev/Mecklab | Evidence page: `dashboard/index.html` (static, deploy with the Vercel root directory set to `dashboard`) | Contracts and transactions: see below.
 
 ## The problem
 A stablecoin issuer can blocklist an address, but every chain's deployment keeps its own list. A freeze on one chain does
@@ -46,7 +46,14 @@ Design points:
 | Baseline token (no reactive contract) | Base / Unichain | `0x639c5A0ad24864b230E432631f4467694b1a66D3` / `0x63b3904e103795D0Cbe0E603610f10e0DA8E1149` |
 
 (The same address appears on three chains because the same wallet deployed at the same transaction count.)
-Browse every reactive execution for the reactive contract on Reactscan: https://lasna.reactscan.net/address/0x8CC72D0d04EB94a8EB3662f0f90973414257B97D
+Reactscan (all reactive activity of the reactive contract is public):
+- Contract: https://lasna.reactscan.net/address/0x8CC72D0d04EB94a8EB3662f0f90973414257B97D
+- Reactive executions (111 at the time of the benchmark runs): https://lasna.reactscan.net/address/0x8CC72D0d04EB94a8EB3662f0f90973414257B97D?screen=reactive_executions
+- Callbacks to the destination chains (103): https://lasna.reactscan.net/address/0x8CC72D0d04EB94a8EB3662f0f90973414257B97D?screen=callbacks
+- Subscriptions (10: five events on each of two chains): https://lasna.reactscan.net/address/0x8CC72D0d04EB94a8EB3662f0f90973414257B97D?screen=subscriptions
+- Subscription setup transactions (`register` for Base, then Unichain): [0x9d2381…a42546](https://lasna.reactscan.net/tx/0x9d238137a033fa0ab9ff5e3dfe259958bc5729cf363c7c729d6e1c7800a42546), [0x48cd2b…3364c8](https://lasna.reactscan.net/tx/0x48cd2b2182492cc5166ce0372560103e2a171e228f9091d18a5b9c43cc3364c8)
+
+The counts grow with every freeze; every benchmark run and demo above shows up there. Each run's destination-chain callback transaction is in the `dstTx` column of the CSVs.
 
 ## Results (real testnets, public RPCs, 50 runs per method)
 Each run freezes a fresh address on Base Sepolia and measures until Unichain Sepolia enforces it.
@@ -76,9 +83,10 @@ block behind; the demo therefore confirms delivery from the `BridgeIn` event in 
 
 ## Tests
 ```
-forge install foundry-rs/forge-std Reactive-Network/reactive-lib-omni
+git clone --recurse-submodules https://github.com/6figuresdev/Mecklab && cd Mecklab
 forge test
 ```
+If you cloned without submodules: `forge install foundry-rs/forge-std Reactive-Network/reactive-lib-omni`.
 20 tests: blocklist rules, mirror and unfreeze, echo-proofing, replay guard, authentication, stale-state ordering, a fuzz test that
 both chains converge to the newest decision under any delivery order, in-flight quarantine, taint-follow, late bridge-out from a flagged
 sender, lookback window, and a gas check (worst-case freeze with five callbacks: about 145k gas of MeckLab logic, excluding the cost
